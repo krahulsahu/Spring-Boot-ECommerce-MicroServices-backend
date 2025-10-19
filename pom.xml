@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Parent for all microservices -->
+    <groupId>com.rahul</groupId>
+    <artifactId>e_commerce</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>e_commerce</name>
+    <description>Spring Boot Microservices E-Commerce Backend</description>
+
+    <!-- Spring Boot parent (manages dependencies automatically) -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/>
+    </parent>
+
+    <!-- Project-wide properties -->
+    <properties>
+        <java.version>21</java.version>
+        <!-- Spring Cloud Release Train (for Spring Cloud Gateway, Config, etc.) -->
+        <spring.cloud.version>2023.0.1</spring.cloud.version>
+    </properties>
+
+    <!-- Centralized dependency management -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud BOM -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring.cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- All microservices as modules -->
+    <modules>
+        <module>user</module>
+        <module>auth</module>
+        <module>product</module>
+        <module>inventory</module>
+        <module>cart</module>
+        <module>order</module>
+        <module>payment</module>
+        <module>notification</module>
+        <module>gateway</module>
+    </modules>
+
+    <!-- Plugin for building all microservices -->
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

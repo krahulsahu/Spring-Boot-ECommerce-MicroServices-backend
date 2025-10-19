@@ -1,0 +1,169 @@
+services:
+  # ================== Databases & Messaging ==================
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: e_commerce
+    ports:
+      - "3306:3306"
+    networks:
+      - ecommerce-net
+
+  zookeeper:
+    image: bitnami/zookeeper:3.9.1
+    container_name: zookeeper
+    restart: always
+    environment:
+      ALLOW_ANONYMOUS_LOGIN: "yes"
+    ports:
+      - "2181:2181"
+    networks:
+      - ecommerce-net
+
+  kafka:
+    image: bitnami/kafka:3.5.1
+    container_name: kafka
+    restart: always
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+    ports:
+      - "9092:9092"
+    networks:
+      - ecommerce-net
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - ecommerce-net
+
+  # ================== Microservices ==================
+  user:
+    build: ./user
+    container_name: user
+    restart: always
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+      - kafka
+      - redis
+    networks:
+      - ecommerce-net
+
+  auth:
+    build: ./auth
+    container_name: auth
+    restart: always
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql
+      - kafka
+    networks:
+      - ecommerce-net
+
+  product:
+    build: ./product
+    container_name: product
+    restart: always
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql
+      - kafka
+    networks:
+      - ecommerce-net
+
+  inventory:
+    build: ./inventory
+    container_name: inventory
+    restart: always
+    ports:
+      - "8084:8084"
+    depends_on:
+      - mysql
+      - kafka
+    networks:
+      - ecommerce-net
+
+  cart:
+    build: ./cart
+    container_name: cart
+    restart: always
+    ports:
+      - "8085:8085"
+    depends_on:
+      - mysql
+      - kafka
+    networks:
+      - ecommerce-net
+
+  order:
+    build: ./order
+    container_name: order
+    restart: always
+    ports:
+      - "8086:8086"
+    depends_on:
+      - mysql
+      - kafka
+    networks:
+      - ecommerce-net
+
+  payment:
+    build: ./payment
+    container_name: payment
+    restart: always
+    ports:
+      - "8087:8087"
+    depends_on:
+      - mysql
+      - kafka
+    networks:
+      - ecommerce-net
+
+  notification:
+    build: ./notification
+    container_name: notification
+    restart: always
+    ports:
+      - "8088:8088"
+    depends_on:
+      - kafka
+    networks:
+      - ecommerce-net
+
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user
+      - auth
+      - product
+      - order
+      - cart
+      - payment
+      - notification
+      - inventory
+    networks:
+      - ecommerce-net
+
+# ================== Network ==================
+networks:
+  ecommerce-net:
+    driver: bridge
